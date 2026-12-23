@@ -1,0 +1,22 @@
+table Dim_Cliente
+	lineageTag: d9be4bce-732e-542c-b136-567fc3ea60d4
+
+	column Cliente
+		dataType: string
+		lineageTag: d1d0879b-dc90-5a50-a5de-263164712c06
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Cliente = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCSV("sesiones.csv"),
+				    Clientes = Table.Distinct(Table.SelectColumns(Origen, {"Cliente"})),
+				    Tipos = Table.TransformColumnTypes(Clientes, {{"Cliente", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

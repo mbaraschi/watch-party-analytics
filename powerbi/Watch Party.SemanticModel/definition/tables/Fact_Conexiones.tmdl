@@ -1,0 +1,67 @@
+table Fact_Conexiones
+	lineageTag: 80ffb82e-0ad5-5219-821c-c3b4d3139b2c
+
+	column ID_Conexion
+		dataType: string
+		isHidden
+		lineageTag: b3d9e755-6110-5359-8a9c-d886d624af21
+		summarizeBy: none
+		sourceColumn: ID_Conexion
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Sesion
+		dataType: string
+		isHidden
+		lineageTag: ebae13ca-555c-5b2f-a8fd-de013719b247
+		summarizeBy: none
+		sourceColumn: ID_Sesion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Usuario
+		dataType: string
+		lineageTag: 02ca974c-d243-5023-aa23-5186595f7eca
+		summarizeBy: none
+		sourceColumn: Usuario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ingreso
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		lineageTag: 40db6184-1e9b-5202-9e20-d93f7d6bf618
+		summarizeBy: none
+		sourceColumn: Ingreso
+
+		annotation SummarizationSetBy = Automatic
+
+	column Salida
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn:ss
+		lineageTag: 69285043-d8e4-5d9c-a136-43650ac7152d
+		summarizeBy: none
+		sourceColumn: Salida
+
+		annotation SummarizationSetBy = Automatic
+
+	column Duracion_s
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 200ab566-019f-5b7f-8453-619aa12b77d9
+		summarizeBy: none
+		sourceColumn: Duracion_s
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Conexiones = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCSV("conexiones.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"ID_Conexion", type text}, {"ID_Sesion", type text}, {"Usuario", type text}, {"Ingreso", type datetime}, {"Salida", type datetime}, {"Duracion_s", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

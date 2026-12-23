@@ -1,0 +1,20 @@
+model Model
+	culture: es-AR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-AR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Dim_Cliente", "Fact_Sesiones", "Fact_Conexiones", "Fact_Concurrencia", "Carpeta datos", "LeerCSV"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Cliente
+ref table Fact_Sesiones
+ref table Fact_Conexiones
+ref table Fact_Concurrencia
+ref table Dim_Fecha
+ref table _Medidas

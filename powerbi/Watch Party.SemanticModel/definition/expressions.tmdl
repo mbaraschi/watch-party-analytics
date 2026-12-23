@@ -1,0 +1,24 @@
+/// Carpeta de los CSV: URL de GitHub (por defecto) o carpeta local terminada en \
+expression 'Carpeta datos' = "https://raw.githubusercontent.com/mbaraschi/watch-party-analytics/main/datos/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: dbb4f672-f161-5678-95e2-7de843d21080
+
+	annotation PBI_ResultType = Text
+
+/// Lee un CSV de la carpeta de datos (UTF-8, separado por coma, con encabezados)
+expression LeerCSV =
+		(archivo as text) as table =>
+		let
+		    Ruta = #"Carpeta datos",
+		    Contenido =
+		        if Text.StartsWith(Ruta, "http")
+		        then Web.Contents(Ruta, [RelativePath = archivo])
+		        else File.Contents(Ruta & archivo),
+		    Csv = Csv.Document(Contenido, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Encabezados = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
+		    // Celdas vacías -> null, para que la conversión de tipos no falle
+		    Nulos = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados))
+		in
+		    Nulos
+	lineageTag: 38b8c00a-c7a0-5630-b441-e81f31eb8c56
+
+	annotation PBI_ResultType = Function

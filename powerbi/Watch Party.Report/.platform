@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Watch Party"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5b0c7a7e-93d1-4c1e-a2f4-6d1e0b8f3c27"
+  }
+}

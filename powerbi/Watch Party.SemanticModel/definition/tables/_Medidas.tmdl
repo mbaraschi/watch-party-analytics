@@ -1,0 +1,108 @@
+table _Medidas
+	lineageTag: f524b559-6157-5c60-8b19-0f282e5c827c
+
+	measure Sesiones =
+			COUNTROWS ( Fact_Sesiones )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: c391dd92-58a7-5b80-a1bb-594c0dc0b26d
+
+	measure Conexiones =
+			COUNTROWS ( Fact_Conexiones )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 1344a6aa-85b2-50b1-9c18-af3ce89b06b1
+
+	measure 'Horas vistas' =
+			DIVIDE ( SUM ( Fact_Conexiones[Duracion_s] ), 3600 )
+		formatString: #,0.0
+		displayFolder: Volumen
+		lineageTag: 088f96da-4b85-5fe2-a9fd-ecfc6169fb9e
+
+	measure 'Pico de usuarios' =
+			MAX ( Fact_Concurrencia[Pico_Usuarios] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 7d0aa85c-f636-5e0d-af91-f99b30bdc29d
+
+	measure 'Pico de sesiones' =
+			MAX ( Fact_Concurrencia[Pico_Sesiones] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 9aa686e9-405b-5309-aa43-59aeb496ed3c
+
+	measure 'Duración media de sesión (min)' =
+			DIVIDE ( AVERAGE ( Fact_Sesiones[Duracion_s] ), 60 )
+		formatString: #,0.00
+		displayFolder: Duración
+		lineageTag: 160e4893-865a-57a3-81ab-b3f2d70390e2
+
+	measure 'Permanencia media (min)' =
+			DIVIDE ( AVERAGE ( Fact_Conexiones[Duracion_s] ), 60 )
+		formatString: #,0.00
+		displayFolder: Duración
+		lineageTag: f7101c38-34ce-5a7c-9cca-29a9a5e52ea8
+
+	measure '% Sesiones breves' =
+			DIVIDE ( CALCULATE ( [Sesiones], KEEPFILTERS ( Fact_Sesiones[Duracion_s] < 60 ) ), [Sesiones] )
+		formatString: 0.0%
+		displayFolder: Duración
+		lineageTag: 7de63b47-e1f8-5618-8ddb-67c6b8d15a9b
+
+	measure 'Conexiones por sesión' =
+			DIVIDE ( [Conexiones], [Sesiones] )
+		formatString: #,0.00
+		displayFolder: Grupos
+		lineageTag: beb1c225-4c6f-527e-9e7a-f32de34f6902
+
+	measure 'Sesiones grupales' =
+			CALCULATE ( [Sesiones], KEEPFILTERS ( Fact_Sesiones[Tipo] = "Grupal" ) )
+		formatString: #,0
+		displayFolder: Grupos
+		lineageTag: 4c0689c9-abd5-5ecc-a59c-596e695ab432
+
+	measure '% Sesiones grupales' =
+			DIVIDE ( [Sesiones grupales], [Sesiones] )
+		formatString: 0.0%
+		displayFolder: Grupos
+		lineageTag: 4cd6ff4d-7edf-5fe5-8a41-1e61fc6c23b4
+
+	measure '% Conexiones en grupo' =
+			DIVIDE ( CALCULATE ( [Conexiones], KEEPFILTERS ( Fact_Sesiones[Tipo] = "Grupal" ) ), [Conexiones] )
+		formatString: 0.0%
+		displayFolder: Grupos
+		lineageTag: 928428f4-a136-5ff0-b95a-2f39377d9d2b
+
+	measure 'Tiempo adicional %' =
+			VAR usuarios = SUM ( Fact_Conexiones[Duracion_s] )
+			VAR sesiones = SUM ( Fact_Sesiones[Duracion_s] )
+			RETURN
+			    IF ( sesiones > 0, MAX ( 0, DIVIDE ( usuarios - sesiones, sesiones ) ) )
+		formatString: 0.0%
+		displayFolder: Grupos
+		lineageTag: ce953170-26d6-5c32-b5e1-ea47b905c804
+
+	measure 'Espera del primer invitado (min)' =
+			DIVIDE ( CALCULATE ( AVERAGE ( Fact_Sesiones[Primer_Invitado_s] ), KEEPFILTERS ( Fact_Sesiones[Tipo] = "Grupal" ) ), 60 )
+		formatString: #,0.00
+		displayFolder: Grupos
+		lineageTag: aab393f7-1726-5919-aadc-e31270986b13
+
+	measure 'Período con datos' =
+			FORMAT ( MIN ( Fact_Sesiones[Fecha] ), "dd/mm/yyyy" ) & " – " & FORMAT ( MAX ( Fact_Sesiones[Fecha] ), "dd/mm/yyyy" )
+		displayFolder: Textos
+		lineageTag: 0d4090ad-c47a-58f1-95d6-1ae0b235cdb8
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 5ea0dcc6-04be-5136-9b06-37a434575132
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = calculated
+		mode: import
+		source = {0}

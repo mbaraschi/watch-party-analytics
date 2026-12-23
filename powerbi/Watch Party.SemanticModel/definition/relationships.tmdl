@@ -1,0 +1,19 @@
+relationship f6dbff44-2def-51d6-92d9-6fe7f4d21230
+	fromColumn: Fact_Conexiones.ID_Sesion
+	toColumn: Fact_Sesiones.ID_Sesion
+
+relationship ec90a990-37e6-57c4-aff1-1a6326f3404a
+	fromColumn: Fact_Sesiones.Cliente
+	toColumn: Dim_Cliente.Cliente
+
+relationship 27c7f0f1-9a2e-5aa1-9088-282371a997f3
+	fromColumn: Fact_Sesiones.Fecha
+	toColumn: Dim_Fecha.Fecha
+
+relationship 352ad976-bfde-5584-a5e8-9fed7cb79f5f
+	fromColumn: Fact_Concurrencia.Cliente
+	toColumn: Dim_Cliente.Cliente
+
+relationship 57dbe521-f35d-58eb-92cb-dc8c62546b62
+	fromColumn: Fact_Concurrencia.Fecha
+	toColumn: Dim_Fecha.Fecha

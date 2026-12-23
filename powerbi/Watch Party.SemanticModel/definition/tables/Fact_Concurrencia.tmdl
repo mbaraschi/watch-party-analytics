@@ -1,0 +1,61 @@
+table Fact_Concurrencia
+	lineageTag: 1566877d-04ff-5869-abe1-52f0368b26da
+
+	column Cliente
+		dataType: string
+		isHidden
+		lineageTag: 19cad5a6-1362-58d1-b0be-8288e986946a
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: f5a96271-3e99-5027-9730-e9fb549f2f8c
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hora
+		dataType: int64
+		formatString: 0
+		lineageTag: d86826f7-ae54-535c-b98f-72deb2b0971e
+		summarizeBy: none
+		sourceColumn: Hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pico_Sesiones
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d1a62fc1-ceab-5f63-a28d-f8d819f6f0f6
+		summarizeBy: none
+		sourceColumn: Pico_Sesiones
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pico_Usuarios
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3bc198fd-6e11-50d8-9643-bccd6efdabb2
+		summarizeBy: none
+		sourceColumn: Pico_Usuarios
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Concurrencia = m
+		mode: import
+		source =
+				let
+				    Origen = LeerCSV("concurrencia.csv"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"Cliente", type text}, {"Fecha", type date}, {"Hora", Int64.Type}, {"Pico_Sesiones", Int64.Type}, {"Pico_Usuarios", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

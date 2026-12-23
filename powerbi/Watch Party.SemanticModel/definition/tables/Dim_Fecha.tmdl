@@ -1,0 +1,65 @@
+table Dim_Fecha
+	dataCategory: Time
+	lineageTag: 7c039b48-82f0-5371-a263-28a0d08a55fa
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 56fec47e-0777-5b94-b776-20a3a180edcd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Año'
+		dataType: int64
+		formatString: 0
+		lineageTag: 90b98a80-3b35-5b08-99f4-3cefef3f6f16
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Año]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Año-Mes'
+		dataType: string
+		lineageTag: bdbc6d57-77d9-583a-841b-0035756d6bad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Año-Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Día'
+		dataType: string
+		lineageTag: 4ca0fd4d-d20c-5a2c-ad39-849683945232
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Día]
+		sortByColumn: 'Día_Orden'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Día_Orden'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 06712fd7-23b5-53c4-9ca3-03f392eaa7d9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Día_Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Fecha = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    SELECTCOLUMNS ( CALENDAR ( MIN ( Fact_Concurrencia[Fecha] ), MAX ( Fact_Concurrencia[Fecha] ) ), "Fecha", [Date] ),
+				    "Año", YEAR ( [Fecha] ),
+				    "Año-Mes", FORMAT ( [Fecha], "yyyy-mm" ),
+				    "Día", SWITCH ( WEEKDAY ( [Fecha], 2 ), 1, "Lun", 2, "Mar", 3, "Mié", 4, "Jue", 5, "Vie", 6, "Sáb", 7, "Dom" ),
+				    "Día_Orden", WEEKDAY ( [Fecha], 2 )
+				)

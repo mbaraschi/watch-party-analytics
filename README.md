@@ -18,6 +18,16 @@ reporte de uso de un cliente, anonimizado y alterado para publicarlo como proyec
 - ¿Cuánto tarda en llegar el primer invitado?
 - ¿En qué días y horarios se concentra la actividad, y cuál es el pico de usuarios a la vez?
 
+## Resultados
+
+- **La mayoría de las sesiones son muy breves:** el 76 % dura menos de un minuto.
+- **En grupo se permanece más tiempo:** las sesiones de dos personas duran 6,2 minutos en promedio, contra
+  1,4 minutos cuando alguien mira solo.
+- **Ver en grupo es poco frecuente:** solo el 2,6 % de las sesiones llega a tener dos o más personas a la vez.
+
+Son resultados de los datos alterados de este ejemplo, no de la plataforma real. Tampoco prueban que mirar en grupo
+haga que la gente se quede más: una sesión larga también da más tiempo para que se sumen otros.
+
 ## Datos (`datos/`)
 
 Archivos CSV en UTF-8, separados por coma, con fechas `AAAA-MM-DD HH:MM:SS`.

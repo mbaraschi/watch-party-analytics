@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uso de una plataforma de watch party · Mauricio Baraschi</title>
+<meta name="description" content="Tablero interactivo con datos anonimizados sobre el uso de una plataforma de watch party.">
+<style>
+:root{--ink:#1d2433;--muted:#5b6475;--line:#e3e6ec;--axis:#b9bfca;--bg:#fbfbfd;--card:#fff;--accent:#0f6e78;--accent-soft:#e5f2f3;--series:#00919a;--hover:#0a5f69;--radius:10px;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.links{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:.95rem}
+button,select,input{font:inherit;color:inherit}
+.lang{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 13px;color:var(--muted);cursor:pointer}
+.lang:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main.wrap{padding-top:34px;padding-bottom:56px}
+h1{font-size:2rem;line-height:1.2;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 6px;max-width:44em}
+.note{font-size:.9rem;color:var(--muted);margin:0 0 22px;max-width:48em}
+h2{font-size:1.3rem;margin:38px 0 14px}
+h3{font-size:1rem;margin:0;font-weight:600}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:12px 0}
+.filters label{display:grid;gap:3px;font-size:.82rem;color:var(--muted)}
+.filters select,.filters input{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 9px;color:var(--ink);font-size:.95rem;min-height:38px}
+.reset{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:38px;padding:0 4px}
+.reset[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:20px}
+.kpi{padding:16px 18px;border-top:1px solid var(--line);border-left:1px solid var(--line);margin:-1px 0 0 -1px;min-width:0}
+.kpis{overflow:hidden}
+.kpi span{display:block;color:var(--muted);font-size:.88rem;line-height:1.3}
+.kpi b{display:block;font-size:1.7rem;font-weight:650;line-height:1.25}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 12px;min-width:0}
+.wide{grid-column:1/-1}
+.sub{color:var(--muted);font-size:.86rem;margin:2px 0 6px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+svg text.val{fill:var(--ink);font-weight:600}
+.bar{fill:var(--series)}.hit{fill:transparent;outline:none}
+g.mark:hover .bar,g.mark:focus .bar{fill:var(--hover)}g.mark{outline:none}g.mark:focus-visible .hit{stroke:var(--accent);stroke-width:2}
+details{margin-top:6px;font-size:.88rem}
+summary{color:var(--muted);cursor:pointer;width:max-content}
+.scroll{overflow-x:auto;max-height:320px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.86rem;white-space:normal;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tr.total td{font-weight:650;border-bottom:0}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:#fff;border-radius:7px;padding:7px 11px;font-size:.88rem;line-height:1.35;max-width:240px;opacity:0}
+#tip b{display:block;font-size:1rem}#tip.on{opacity:1}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+footer{border-top:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.9rem;padding:22px 0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:1.6rem}.filters{position:static}.kpi b{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="https://mbaraschi.github.io/">Mauricio Baraschi</a>
+<div class="links"><a href="https://github.com/mbaraschi/watch-party-analytics" data-t="repo"></a><button class="lang" id="lang" type="button"></button></div></div></header>
+<main class="wrap">
+<h1 data-t="title"></h1><p class="lead" data-t="lead"></p><p class="note" data-t="note"></p>
+<div class="filters">
+<label><span data-t="period"></span><select id="preset"></select></label>
+<label><span data-t="from"></span><input type="date" id="from"></label>
+<label><span data-t="to"></span><input type="date" id="to"></label>
+<label><span data-t="length"></span><select id="len"></select></label>
+<button class="reset" id="reset" type="button" data-t="reset" hidden></button>
+</div>
+<div id="out"></div>
+</main>
+<footer><div class="wrap" data-t="foot"></div></footer>
+<div id="tip" role="status"></div>
+<script>
+const DATA=/*DATOS*/;
+const T={es:{other:"English",repo:"Repositorio en GitHub",title:"Uso de una plataforma de watch party",
+lead:"Salas donde varias personas miran el mismo video a la vez: cuánto se usan, cuánto duran y qué cambia cuando se mira en grupo.",
+note:"Datos anonimizados: el cliente y los usuarios son ficticios, y las fechas y cifras fueron alteradas. Es la versión web de un tablero hecho en Power BI.",
+period:"Período",from:"Desde",to:"Hasta",length:"Duración de la sesión",reset:"Quitar filtros",all:"Todo el período",custom:"Personalizado",
+len:["Todas","1 minuto o más","Menos de 1 minuto"],k:["Sesiones","Conexiones","Horas vistas","Pico de usuarios a la vez","Duración media de sesión","Sesiones de menos de 1 minuto","Sesiones grupales","Conexiones en grupo"],
+min:"min",s1:"Actividad",s2:"Duración de las sesiones",s3:"Ver en grupo",perday:"Sesiones por día",peak:"Pico de usuarios conectados a la vez, por día",peaksub:"No cambia con el filtro de duración",
+hour:"Sesiones por hora de inicio",hoursub:"Hora del reporte, de 0 a 23",week:"Sesiones por día de la semana",tr:"Sesiones por duración, en minutos",
+months:"Resultados por mes",size:"Resultados según el tamaño de la sala",sizesub:"Tamaño: máximo de usuarios a la vez",gt:"Sesiones grupales según la duración, en minutos",gw:"Conexiones en grupo por día de la semana",
+share:"Porcentaje del total de cada columna",days:["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],trs:["Menos de 1","1 a 5","5 a 10","10 a 30","30 a 60","60 o más"],more:"4 o más",
+data:"Ver datos",none:"No hay sesiones con estos filtros.",total:"Total",date:"Fecha",h:"Hora",day:"Día",mins:"Minutos",month:"Mes",sizec:"Tamaño",extra:"Tiempo adicional",stay:"Permanencia media (min)",avg:"Duración media (min)",
+extrah:"Tiempo adicional: tiempo de los usuarios por encima de lo que duró la sala. En sesiones de dos personas que miran juntas todo el tiempo sería 100 %.",foot:"Hecho por Mauricio Baraschi con Python y Power BI."},
+en:{other:"Español",repo:"GitHub repository",title:"Watch-party platform usage",
+lead:"Rooms where several people watch the same video together: how much they are used, how long they last and what changes when people watch in a group.",
+note:"Anonymized data: the client and users are fictional, and dates and figures were altered. This is the web version of a dashboard built in Power BI.",
+period:"Period",from:"From",to:"To",length:"Session length",reset:"Clear filters",all:"Full period",custom:"Custom",
+len:["All","1 minute or longer","Under 1 minute"],k:["Sessions","Connections","Hours watched","Peak simultaneous users","Average session length","Sessions under 1 minute","Group sessions","Connections in groups"],
+min:"min",s1:"Activity",s2:"Session length",s3:"Watching together",perday:"Sessions per day",peak:"Peak simultaneous users per day",peaksub:"Not affected by the session length filter",
+hour:"Sessions by starting hour",hoursub:"Report time, 0 to 23",week:"Sessions by day of the week",tr:"Sessions by length, in minutes",
+months:"Results by month",size:"Results by room size",sizesub:"Size: most users connected at once",gt:"Group sessions by length, in minutes",gw:"Connections in groups by day of the week",
+share:"Percentage of each column's total",days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],trs:["Under 1","1 to 5","5 to 10","10 to 30","30 to 60","60 or more"],more:"4 or more",
+data:"View data",none:"No sessions match these filters.",total:"Total",date:"Date",h:"Hour",day:"Day",mins:"Minutes",month:"Month",sizec:"Size",extra:"Extra time",stay:"Average stay (min)",avg:"Average length (min)",
+extrah:"Extra time: user time beyond how long the room was open. A session where two people watch together the whole time would be 100%.",foot:"Made by Mauricio Baraschi with Python and Power BI."}};
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg",tip=$("tip");
+let L=(new URLSearchParams(location.search).get("lang")==="en")?"en":"es",t=T[L];
+const st={from:0,to:DATA.dias.length-1,len:0},LAST=DATA.dias.length-1;
+const loc=()=>L==="es"?"es-AR":"en-US",nf=(v,d=0)=>v==null||!isFinite(v)?"–":v.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d}),pc=v=>v==null||!isFinite(v)?"–":nf(v*100,1)+(L==="es"?" %":"%");
+const dt=(i,o={day:"numeric",month:"short"})=>new Date(DATA.dias[i]+"T00:00Z").toLocaleDateString(loc(),{...o,timeZone:"UTC"});
+const wd=i=>(new Date(DATA.dias[i]+"T00:00Z").getUTCDay()+6)%7,mk=i=>DATA.dias[i].slice(0,7),mn=m=>new Date(m+"-01T00:00Z").toLocaleDateString(loc(),{month:"long",year:"numeric",timeZone:"UTC"});
+function el(n,a={},...c){const e=document.createElement(n);for(const k in a)e.setAttribute(k,a[k]);c.forEach(x=>e.append(x));return e}
+function sv(n,a={},txt){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+const Z=()=>({s:0,c:0,us:0,ss:0,g:0,gc:0,b:0});
+function add(z,r){z.s+=r[4];z.c+=r[5];z.us+=r[6];z.ss+=r[7];if(r[2]>0){z.g+=r[4];z.gc+=r[5]}if(r[3]===0)z.b+=r[4]}
+function showTip(x,y,val,lab){tip.replaceChildren(el("b",{},val),lab);tip.className="on";const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";tip.style.top=(y-h-14<4?y+18:y-h-14)+"px"}
+const hideTip=()=>tip.className="";
+function ticks(m){if(m<=0)return[0,1];const p=10**Math.floor(Math.log10(m/3)),s=[1,2,5,10].map(k=>k*p).find(k=>m/k<=4)||10*p,a=[];for(let v=0;v<m+s*.999;v+=s)a.push(v);return a}
+function axis(s,W,H,m,max,fmt){const tk=ticks(max),top=tk.at(-1),y=v=>H-m.b-(v/top)*(H-m.t-m.b);tk.forEach(v=>{s.append(sv("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:v?"var(--line)":"var(--axis)"}),sv("text",{x:m.l-8,y:y(v)+4,"text-anchor":"end"},fmt(v)))});return y}
+const panel=(title,sub,cls="")=>{const p=el("section",{class:"panel "+cls},el("h3",{},title));p.append(el("p",{class:"sub"},sub||"\u00a0"));if(!sub)p.lastChild.style.display="none";return p};
+function dataTable(head,rows){const b=el("tbody"),d=el("details",{},el("summary",{},t.data),el("div",{class:"scroll"},el("table",{},el("thead",{},el("tr",{},...head.map(h=>el("th",{},h)))),b)));rows.forEach(r=>b.append(el("tr",{},...r.map(c=>el("td",{},c)))));return d}
+const jobs=[];
+function columns(title,sub,labels,vals,o={}){const p=panel(title,sub,o.cls),box=el("div");p.append(box);const f=o.fmt||nf,af=o.axis||nf,max=Math.max(...vals.map(v=>v||0)),best=vals.indexOf(max);
+jobs.push([box,W=>{const H=230,m={l:o.pct?46:52,r:4,t:22,b:26},s=sv("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":title}),y=axis(s,W,H,m,max,af),bw=(W-m.l-m.r)/vals.length,w=Math.min(24*(o.fat||1),bw-2),skip=Math.ceil((o.lw||30)/bw);
+vals.forEach((v,i)=>{const x=m.l+bw*i+(bw-w)/2,yy=y(v||0),h=H-m.b-yy,r=Math.min(4,h,w/2),g=sv("g",{class:"mark",tabindex:0,"aria-label":`${labels[i]}: ${f(v)}`});
+g.append(sv("path",{class:"bar",d:h>0?`M${x},${H-m.b}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+w-r}Q${x+w},${yy} ${x+w},${yy+r}V${H-m.b}Z`:""}),sv("rect",{class:"hit",x:m.l+bw*i,y:m.t,width:bw,height:H-m.t-m.b}));
+const go=()=>{const b=g.firstChild.getBoundingClientRect(),q=g.lastChild.getBoundingClientRect();showTip(q.left+q.width/2,h>0?b.top:q.bottom,f(v),(o.tip||(l=>l))(labels[i],i))};g.onpointerenter=g.onfocus=go;g.onpointerleave=g.onblur=hideTip;s.append(g);
+if(v&&(o.every?bw>=40:i===best))s.append(sv("text",{class:"val",x:x+w/2,y:yy-7,"text-anchor":"middle"},f(v)));
+if(i%skip===0)s.append(sv("text",{x:x+w/2,y:H-8,"text-anchor":"middle"},labels[i]))});return s}]);
+p.append(dataTable([o.head,o.vh],labels.map((l,i)=>[(o.tip||(q=>q))(l,i),f(vals[i])])));return p}
+function line(title,sub,idx,vals,vh){const p=panel(title,sub,"wide"),box=el("div");p.append(box);const max=Math.max(...vals),best=vals.indexOf(max);
+jobs.push([box,W=>{const H=220,m={l:52,r:14,t:22,b:26},s=sv("svg",{viewBox:`0 0 ${W} ${H}`,height:H,role:"img","aria-label":title,tabindex:0}),y=axis(s,W,H,m,max,nf),n=idx.length,X=i=>n<2?(m.l+W-m.r)/2:m.l+(W-m.l-m.r)*i/(n-1);
+const st=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-m.l)/90))));for(let i=0;i<n;i+=st)if(X(i)<W-24||i===0)s.append(sv("text",{x:X(i),y:H-8,"text-anchor":"middle"},dt(idx[i])));
+const pts=vals.map((v,i)=>`${X(i)},${y(v)}`).join(" ");if(n>1)s.append(sv("polygon",{points:`${X(0)},${H-m.b} ${pts} ${X(n-1)},${H-m.b}`,fill:"var(--series)","fill-opacity":.09}));
+s.append(sv("polyline",{points:pts,fill:"none",stroke:"var(--series)","stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}),sv("circle",{cx:X(best),cy:y(max),r:4.5,fill:"var(--series)",stroke:"var(--card)","stroke-width":2}),sv("text",{class:"val",x:Math.min(W-20,Math.max(m.l+16,X(best))),y:y(max)-9,"text-anchor":"middle"},nf(max)));
+const hl=sv("line",{y1:m.t,y2:H-m.b,stroke:"var(--axis)",visibility:"hidden"}),c=sv("circle",{r:5,fill:"var(--series)",stroke:"var(--card)","stroke-width":2,visibility:"hidden"}),hit=sv("rect",{x:m.l,y:0,width:W-m.l-m.r,height:H,fill:"transparent"});s.append(hl,c,hit);let cur=best;
+const go=i=>{cur=Math.max(0,Math.min(n-1,i));hl.setAttribute("x1",X(cur));hl.setAttribute("x2",X(cur));c.setAttribute("cx",X(cur));c.setAttribute("cy",y(vals[cur]));hl.setAttribute("visibility","visible");c.setAttribute("visibility","visible");const b=c.getBoundingClientRect();showTip(b.left+b.width/2,b.top,nf(vals[cur]),dt(idx[cur],{weekday:"long",day:"numeric",month:"long"}))},off=()=>{hl.setAttribute("visibility","hidden");c.setAttribute("visibility","hidden");hideTip()};
+hit.onpointermove=e=>{const r=s.getBoundingClientRect();go(Math.round(((e.clientX-r.left)*W/r.width-m.l)/(W-m.l-m.r)*(n-1)))};hit.onpointerleave=off;s.onfocus=()=>go(cur);s.onblur=off;s.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(cur+d)}};return s}]);
+p.append(dataTable([t.date,vh],idx.map((d,i)=>[dt(d,{day:"numeric",month:"short",year:"numeric"}),nf(vals[i])])));return p}
+function table(title,sub,head,rows,foot){const p=panel(title,sub,"wide"),b=el("tbody");rows.forEach((r,i)=>b.append(el("tr",i===rows.length-1?{class:"total"}:{},...r.map(c=>el("td",{},c)))));p.append(el("div",{class:"scroll"},el("table",{},el("thead",{},el("tr",{},...head.map(h=>el("th",{},h)))),b)));if(foot)p.append(el("p",{class:"sub",style:"margin-top:10px"},foot));return p}
+function draw(){jobs.forEach(([b,f])=>{const w=Math.floor(b.clientWidth);if(w>0)b.replaceChildren(f(w))})}
+function render(){t=T[L];document.documentElement.lang=L;document.title=t.title+" · Mauricio Baraschi";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);$("lang").textContent=t.other;
+const ms=[...new Set(DATA.dias.map((_,i)=>mk(i)))],rng=m=>[DATA.dias.findIndex(d=>d.startsWith(m)),DATA.dias.findLastIndex(d=>d.startsWith(m))];
+const cur=st.from===0&&st.to===LAST?"all":ms.find(m=>{const[a,b]=rng(m);return a===st.from&&b===st.to})||"custom";
+$("preset").replaceChildren(el("option",{value:"all"},t.all),...ms.map(m=>el("option",{value:m},mn(m))),...(cur==="custom"?[el("option",{value:"custom"},t.custom)]:[]));$("preset").value=cur;
+$("len").replaceChildren(...t.len.map((l,i)=>el("option",{value:i},l)));$("len").value=st.len;
+for(const k of["from","to"]){$(k).min=DATA.dias[0];$(k).max=DATA.dias[LAST];$(k).value=DATA.dias[st[k]]}$("reset").hidden=cur==="all"&&!st.len;
+const A=Z(),D={},H=Array(24).fill(0),Wk=Array.from({length:7},Z),Tr=Array.from({length:6},Z),Sz=Array.from({length:4},Z),M={};
+for(const r of DATA.celdas){if(r[0]<st.from||r[0]>st.to||(st.len===1&&r[3]===0)||(st.len===2&&r[3]!==0))continue;add(A,r);D[r[0]]=(D[r[0]]||0)+r[4];H[r[1]]+=r[4];add(Wk[wd(r[0])],r);add(Tr[r[3]],r);add(Sz[r[2]],r);add(M[mk(r[0])]??=Z(),r)}
+jobs.length=0;hideTip();const out=$("out");out.replaceChildren();if(!A.s){out.append(el("p",{class:"empty"},t.none));return}
+const idx=[];for(let i=st.from;i<=st.to;i++)idx.push(i);const pk=idx.map(i=>DATA.picos[i]);
+const kv=[nf(A.s),nf(A.c),nf(A.us/3600,1),nf(Math.max(...pk)),nf(A.ss/A.s/60,2)+" "+t.min,pc(A.b/A.s),pc(A.g/A.s),pc(A.gc/A.c)];
+out.append(el("div",{class:"kpis"},...kv.map((v,i)=>el("div",{class:"kpi"},el("span",{},t.k[i]),el("b",{},v)))));
+const sec=(h,...p)=>out.append(el("h2",{},h),el("div",{class:"grid"},...p)),ex=z=>pc(z.ss?Math.max(0,z.us/z.ss-1):null),row=(l,z)=>[l,nf(z.s),nf(z.c),nf(z.us/3600,1),nf(z.s?z.ss/z.s/60:null,2),nf(z.c?z.us/z.c/60:null,2)],pa={pct:1,fmt:pc,axis:v=>nf(v*100)+(L==="es"?" %":"%")};
+sec(t.s1,line(t.perday,"",idx,idx.map(i=>D[i]||0),t.k[0]),line(t.peak,t.peaksub,idx,pk,t.k[3]),
+columns(t.hour,t.hoursub,H.map((_,i)=>""+i),H,{head:t.h,vh:t.k[0],tip:l=>l.padStart(2,"0")+":00–"+l.padStart(2,"0")+":59",lw:24}),columns(t.week,"",t.days,Wk.map(z=>z.s),{head:t.day,vh:t.k[0],every:1}));
+const tb=Tr.map((z,i)=>[z,i]).filter(([z])=>z.s),h6=[t.k[0],t.k[1],t.k[2],t.avg,t.stay];
+sec(t.s2,columns(t.tr,"",tb.map(([,i])=>t.trs[i]),tb.map(([z])=>z.s),{head:t.mins,vh:t.k[0],every:1,lw:62,cls:"wide"}),
+table(t.months,"",[t.month,...h6,t.k[6]],[...Object.entries(M).map(([m,z])=>[...row(mn(m),z),pc(z.g/z.s)]),[...row(t.total,A),pc(A.g/A.s)]]));
+sec(t.s3,table(t.size,t.sizesub,[t.sizec,...h6,t.extra],[...Sz.map((z,i)=>[z,i]).filter(([z])=>z.s).map(([z,i])=>[...row(i===3?t.more:""+(i+1),z),ex(z)]),[...row(t.total,A),ex(A)]],t.extrah),
+columns(t.gt,t.share,tb.map(([,i])=>t.trs[i]),tb.map(([z])=>z.g/z.s),{...pa,head:t.mins,vh:t.k[6],every:1,lw:62}),columns(t.gw,t.share,t.days,Wk.map(z=>z.c?z.gc/z.c:0),{...pa,head:t.day,vh:t.k[7],every:1}));draw()}
+$("lang").onclick=()=>{L=L==="es"?"en":"es";const u=new URL(location);L==="en"?u.searchParams.set("lang","en"):u.searchParams.delete("lang");try{history.replaceState(null,"",u)}catch(e){}render()};
+$("preset").onchange=e=>{const v=e.target.value;if(v==="custom")return;st.from=v==="all"?0:DATA.dias.findIndex(d=>d.startsWith(v));st.to=v==="all"?LAST:DATA.dias.findLastIndex(d=>d.startsWith(v));render()};
+for(const k of["from","to"])$(k).onchange=e=>{const i=DATA.dias.indexOf(e.target.value);if(i<0){render();return}st[k]=i;if(st.from>st.to)st[k==="from"?"to":"from"]=i;render()};
+$("len").onchange=e=>{st.len=+e.target.value;render()};$("reset").onclick=()=>{st.from=0;st.to=LAST;st.len=0;render()};
+let lw=0;new ResizeObserver(()=>{const w=$("out").clientWidth;if(w!==lw){lw=w;draw()}}).observe($("out"));addEventListener("scroll",hideTip,{passive:true});render();
+</script>
+</body>
+</html>

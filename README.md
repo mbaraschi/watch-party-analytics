@@ -10,6 +10,8 @@ reporte de uso de un cliente, anonimizado y alterado para publicarlo como proyec
 > much more people watch when they watch with others. The client and user names are fictional; dates, durations
 > and volumes were altered (see *Anonimización*). Labels are in Spanish.
 
+**[Ver el tablero interactivo en la web](https://mbaraschi.github.io/watch-party-analytics/)** (español e inglés)
+
 ## Preguntas que responde
 
 - ¿Cuántas sesiones hay, cuánto duran y cuántas se abandonan antes del primer minuto?
@@ -86,6 +88,11 @@ este repositorio (parámetro `Carpeta datos`, que también acepta una carpeta lo
   calculados con pandas de forma independiente de Power BI.
 - **Generado con código:** `scripts/build_model.py` y `scripts/build_report.py` generan el proyecto completo.
 
+## Versión web (`docs/index.html`)
+
+El mismo contenido en una página que se abre en cualquier navegador, publicada con GitHub Pages. La genera
+`scripts/build_web.py` a partir de las tablas limpias, resumidas por día, hora, tamaño de sala y duración.
+
 ## Anonimización
 
 **Ninguna cifra de este repositorio representa valores reales de la plataforma ni de su cliente.**
@@ -102,8 +109,8 @@ este repositorio (parámetro `Carpeta datos`, que también acepta una carpeta lo
 
 ```
 datos/        reporte crudo anonimizado y tablas limpias (CSV)
-docs/         diccionario de datos, definición de métricas y valores de referencia
-scripts/      limpieza, cálculo de referencia y generadores del proyecto Power BI (Python)
+docs/         versión web del tablero, diccionario de datos, métricas y valores de referencia
+scripts/      limpieza, cálculo de referencia y generadores del proyecto Power BI y de la versión web (Python)
 powerbi/      proyecto Power BI (PBIP): modelo, 15 medidas DAX y 3 páginas
 ```
 
@@ -112,4 +119,5 @@ Para regenerar las tablas y los valores de referencia:
 ```
 python scripts/limpiar_reportes.py datos
 python scripts/metricas_ref.py datos docs/valores_referencia.md
+python scripts/build_web.py datos docs/index.html
 ```

@@ -64,6 +64,14 @@ este repositorio (parámetro `Carpeta datos`, que también acepta una carpeta lo
 | Evolución | Sesiones y pico de usuarios por día; distribución por hora y por día de la semana |
 | Ver en grupo | Resultados según el tamaño de la sala y tiempo adicional de visualización |
 
+**Evolución**
+
+![Página Evolución: sesiones y pico de usuarios por día, por hora y por día de la semana](docs/img/evolucion.png)
+
+**Ver en grupo**
+
+![Página Ver en grupo: resultados según el tamaño de la sala](docs/img/ver_en_grupo.png)
+
 - **Verificación:** [`docs/valores_referencia.md`](docs/valores_referencia.md) tiene los valores esperados,
   calculados con pandas de forma independiente de Power BI.
 - **Generado con código:** `scripts/build_model.py` y `scripts/build_report.py` generan el proyecto completo.

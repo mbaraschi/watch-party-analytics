@@ -96,10 +96,10 @@ PAGES.append((p, "Resumen", frame(p, "Volumen y duración de las sesiones") +
     cards(p, ["Sesiones", "Conexiones", "Horas vistas", "Pico de usuarios"], 80) +
     cards(p, ["Duración media de sesión (min)", "% Sesiones breves", "% Sesiones grupales",
               "% Conexiones en grupo"], 185) + [
-    chart(p, "sesiones tramo", "clusteredColumnChart", (20, 295, 500, 410),
+    chart(p, "sesiones tramo", "clusteredColumnChart", (20, 295, 430, 410),
           {"Category": [column("Fact_Sesiones", "Tramo")], "Y": [measure("Sesiones")]},
           "Sesiones por duración (minutos)", (column("Fact_Sesiones", "Tramo"), "Ascending"), True),
-    visual(p, "tabla meses", "tableEx", 530, 295, 490, 410,
+    visual(p, "tabla meses", "tableEx", 460, 295, 560, 410,
            {"Values": [column("Dim_Fecha", "Año-Mes", False), measure("Sesiones"), measure("Horas vistas"),
                        measure("Permanencia media (min)"), measure("% Sesiones grupales")]},
            title="Resultados por mes")]))
